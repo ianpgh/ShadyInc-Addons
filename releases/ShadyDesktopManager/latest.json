@@ -1,6 +1,6 @@
 {
   "manager": "ShadyDesktopManager",
-  "version": "0.28.0",
-  "url": "ShadyAddonManager_0.28.0_windows_amd64.exe",
-  "sha256": "32baefcaac95ac669e97ee3eb61e60795a9d69141e5042e983853d3575565540"
+  "version": "0.28.1",
+  "url": "ShadyAddonManager_0.28.1_windows_amd64.exe",
+  "sha256": "cf8e8c79927a42a8eda425cb5478b7ee45b6e865c0c005a27f75eebdf65c5793"
 }
