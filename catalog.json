@@ -221,5 +221,12 @@
     "features": [],
     "id": "ShadyKillTracker",
     "name": "Shady Kill Tracker"
+  },
+  {
+    "category": "Utility",
+    "description": "A movable Stealth icon that appears only while you are in combat.",
+    "features": [],
+    "id": "SkillIssue",
+    "name": "Skill Issue"
   }
 ]
