@@ -1,10 +1,7 @@
 {
   "addon": "BuffHero",
-  "version": "1.6.3",
-  "url": "BuffHero_v1.6.3.zip",
-  "sha256": "29702703f4e362766fc8e7c39ad52a8c189cc1a766641a290e48681cbe6e7786",
-  "published_at": "2026-11-24T06:52:52Z",
-  "changelog": [
-    "Minimap launcher and tooltip build."
-  ]
+  "published_at": "2026-11-29T08:47:44Z",
+  "sha256": "37093e3df09bd7e91b3db8ae6f430d73506d5ff649951ece1353f634a330ed00",
+  "url": "BuffHero_v1.6.4.zip",
+  "version": "1.6.4"
 }
