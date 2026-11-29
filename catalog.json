@@ -228,5 +228,12 @@
     "features": [],
     "id": "SkillIssue",
     "name": "Skill Issue"
+  },
+  {
+    "category": "Utility",
+    "description": "Slot-based scenario equipment and independent baseline selection.",
+    "features": [],
+    "id": "FASHION",
+    "name": "FASHION!"
   }
 ]
