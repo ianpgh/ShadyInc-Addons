@@ -235,5 +235,12 @@
     "features": [],
     "id": "FASHION",
     "name": "FASHION!"
+  },
+  {
+    "category": "Utility",
+    "description": "Lightweight zone completion and quest chain browser for WoW Forever.",
+    "features": [],
+    "id": "ShadyQuester",
+    "name": "|cffecd36eShady Quester|r"
   }
 ]
