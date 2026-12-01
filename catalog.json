@@ -242,5 +242,12 @@
     "features": [],
     "id": "ShadyQuester",
     "name": "|cffecd36eShady Quester|r"
+  },
+  {
+    "category": "Utility",
+    "description": "Player-first hostile targeting alerts for WoW Forever.",
+    "features": [],
+    "id": "Tarjay",
+    "name": "Tarjay"
   }
 ]
