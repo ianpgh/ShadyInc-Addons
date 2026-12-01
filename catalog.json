@@ -249,5 +249,12 @@
     "features": [],
     "id": "Tarjay",
     "name": "Tarjay"
+  },
+  {
+    "category": "Utility",
+    "description": "Private Innervate requests between two buddies.",
+    "features": [],
+    "id": "ManaMeSon",
+    "name": "Mana Me, Son!"
   }
 ]
