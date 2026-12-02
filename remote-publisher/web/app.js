@@ -6,6 +6,7 @@ const eastern = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium", timeStyle: "short", timeZone: "America/New_York", hour12: true
 });
 let session, head, busy = false;
+let retiredRows = {};
 const publicationLabels = {
   publishing: "Publishing",
   verifying: "Verifying",
@@ -351,11 +352,53 @@ async function rollback(row) {
   await refresh();
 }
 
+async function changeRetirement(action, addon) {
+  if (!addon || !head) return;
+  const message = action === "unpublish"
+    ? "Remove " + addon + " from the public catalog and remove ALL its current ZIPs and manifests? Existing installations and old Git commit URLs are unaffected."
+    : "Allow " + addon + " to be published again? A new ZIP must be published separately.";
+  const confirmation = window.prompt(message + "\nType the exact addon ID: " + addon);
+  if (confirmation !== addon) return;
+  const result = await api(action, {addon, confirm: confirmation},
+    {"X-Reviewed-Head": head, "X-Release-Confirmation": action});
+  notice(result.pushed ? "✓ GitHub commit accepted. " + (action === "unpublish" ? "Public removal verification pending." : "Publish a new ZIP to relist.") :
+    "⚠ Push response uncertain. Refresh and inspect retirement status before retrying.");
+  byId("notice").append(" ", link("View Commit", result.link));
+  await refresh();
+}
+
+function renderRetirements(catalog, retired) {
+  retiredRows = retired;
+  const select = byId("retire-select");
+  select.replaceChildren();
+  const placeholder = text("option", "Select an addon");
+  placeholder.value = "";
+  select.append(placeholder);
+  for (const row of catalog) {
+    if (row.id === "ShadyDesktopManager" || Object.keys(retired).some(id => id.toLowerCase() === row.id.toLowerCase())) continue;
+    const option = text("option", (row.name || row.id) + " · " + row.id);
+    option.value = row.id;
+    select.append(option);
+  }
+  const list = byId("retired-list");
+  list.replaceChildren();
+  for (const [addon, entry] of Object.entries(retired)) {
+    const item = text("li", (entry.name || addon) + " · " + addon + " ");
+    item.append(button("Verify Removal", () => run(async () => {
+      await api("check-retirement", {addon});
+      notice("✓ Current public catalog, manifests and ZIP removal verified for " + addon);
+    })), " ", button("Re-enable Publishing", () => run(() => changeRetirement("reenable", addon))));
+    list.append(item);
+  }
+  if (!list.children.length) list.append(text("li", "No retired addons."));
+}
+
 async function refresh() {
   byId("connection").textContent = "○ Checking repository";
   try {
     const result = await api("history");
     head = result.head;
+    renderRetirements(result.catalog, result.retired);
     byId("connection").textContent = "✓ Connected to ShadyInc-Addons";
     byId("connection").className = "good";
     byId("history-state").textContent = "Latest commits with release records";
@@ -376,7 +419,7 @@ async function refresh() {
             notice("Verification incomplete · " + error.message);
           }
         })));
-      if (row.addon !== "ShadyDesktopManager") {
+      if (row.addon !== "ShadyDesktopManager" && !Object.keys(retiredRows).some(id => id.toLowerCase() === row.addon.toLowerCase())) {
         element.append(" ", button("Restore This Version", () => run(() => rollback(row))));
       }
       list.append(element);
@@ -386,6 +429,8 @@ async function refresh() {
     byId("connection").className = "error";
     byId("history-state").textContent = error.message;
     byId("history").replaceChildren();
+    head = null;
+    renderRetirements([], {});
   }
 }
 
@@ -399,6 +444,7 @@ drop.ondrop = event => { event.preventDefault(); drop.classList.remove("drag"); 
 byId("selected").onclick = () => run(() => publish(false));
 byId("all").onclick = () => run(() => publish(true));
 byId("refresh").onclick = () => run(refresh);
+byId("unpublish").onclick = () => run(() => changeRetirement("unpublish", byId("retire-select").value));
 byId("logout").onclick = () => run(async () => {
   await api("logout", {});
   queue.length = 0;

@@ -20,7 +20,8 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from publishing import (
     CHANNELS, CHECK_ERRORS, LIMIT, MANAGER, Rejected, apply, check_manifest, checkout, commit_push,
     digest, git, inspect, manager_fields, manifest, preview, publication_state, release_dir, release_reference,
-    require, valid_id, verify_public, version,
+    require, valid_id, verify_public, version, catalog_entries, retired_entries,
+    require_not_retired, unpublish, reenable, verify_retirement,
 )
 
 ORIGIN = os.getenv("PUBLIC_ORIGIN", "").rstrip("/")
@@ -42,7 +43,7 @@ REPO_OPERATION = BoundedSemaphore(2)
 WRITER = Lock()
 SHA = re.compile(r"[0-9a-f]{40}")
 CHECKSUM = re.compile(r"[0-9a-f]{64}")
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 STAGED = {}
 JOBS = {}
 STAGE_TTL = 1800
@@ -252,6 +253,8 @@ class Handler(BaseHTTPRequestHandler):
         with checkout(full=True) as work:
             head = git(work, "rev-parse", "HEAD").decode().strip()
             logs = git(work, "log", "-100", "--format=%H%x09%cI%x09%an%x09%s", "--", "releases").decode()
+            catalog = catalog_entries(work)
+            retired = retired_entries(work)
         rows = []
         for line in logs.splitlines():
             sha, date, source, title = line.split("\t", 3)
@@ -266,7 +269,7 @@ class Handler(BaseHTTPRequestHandler):
             rows.append({"sha": sha, "date": date, "source": "Remote Publisher" if source == "Shady Remote Publisher"
                          else "Git commit · " + source, "action": action, "addon": addon,
                          "version": release, "channel": channel, "link": COMMIT_URL + sha})
-        return {"head": head, "rows": rows}
+        return {"head": head, "rows": rows, "catalog": catalog, "retired": retired}
 
     @bounded
     def validate(self, session):
@@ -515,6 +518,7 @@ class Handler(BaseHTTPRequestHandler):
             with checkout(full=True) as work:
                 require(git(work, "rev-parse", "HEAD").decode().strip() == self.headers.get("X-Reviewed-Head"),
                         "Repository changed since history was reviewed. Refresh before rollback.")
+                require_not_retired(work, addon)
                 folder = release_dir(work, addon)
                 current = manifest(folder, filename, optional=False)
                 fields = check_manifest(folder, self.historical(work, addon, filename, prior_sha))
@@ -529,6 +533,41 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             WRITER.release()
         return self.receipt(fields, filename, sha, pushed)
+
+    @bounded
+    def change_retirement(self, session, action):
+        body = json.loads(self.read_body(4096, "application/json"))
+        addon = body.get("addon")
+        require(isinstance(addon, str) and valid_id(addon), "Invalid addon ID.")
+        require(body.get("confirm") == addon and self.headers.get("X-Release-Confirmation") == action,
+                "Explicit addon ID confirmation required.")
+        require(WRITER.acquire(blocking=False), "Another repository write is in progress.")
+        try:
+            with checkout() as work:
+                require(git(work, "rev-parse", "HEAD").decode().strip() == self.headers.get("X-Reviewed-Head"),
+                        "Repository changed since review. Refresh before continuing.")
+                paths = unpublish(work, addon) if action == "unpublish" else reenable(work, addon)
+                self.require_active(session)
+                sha, pushed = commit_push(work, paths, f"{action.capitalize()} {addon}", session["token"])
+                audit(action, "committed" if pushed else "push_unconfirmed", addon=addon, sha=sha)
+                return {"addon": addon, "pushed": pushed, "sha": sha, "link": COMMIT_URL + sha}
+        finally:
+            WRITER.release()
+
+    @bounded
+    def check_retirement(self):
+        body = json.loads(self.read_body(4096, "application/json"))
+        addon = body.get("addon")
+        require(isinstance(addon, str) and valid_id(addon), "Invalid addon ID.")
+        with checkout() as work:
+            entry = retired_entries(work).get(addon)
+            require(entry is not None, "Addon is not retired on GitHub main.")
+            require(not any(row["id"].casefold() == addon.casefold() for row in catalog_entries(work)),
+                    "Addon reappeared in the catalog.")
+            folder = release_dir(work, addon)
+            require(not folder.exists() or not any(folder.iterdir()), "Release files reappeared.")
+        verify_retirement(addon, entry["files"])
+        return {"status": "verified", "addon": addon}
 
     def do_GET(self):
         try:
@@ -575,6 +614,9 @@ class Handler(BaseHTTPRequestHandler):
             routes = {"/api/validate": lambda: self.validate(session), "/api/publish": lambda: self.publish(session),
                       "/api/check": self.check, "/api/verify-publication": self.verify_publication,
                       "/api/rollback": lambda: self.rollback(session),
+                      "/api/unpublish": lambda: self.change_retirement(session, "unpublish"),
+                      "/api/reenable": lambda: self.change_retirement(session, "reenable"),
+                      "/api/check-retirement": self.check_retirement,
                       "/api/start-publish": lambda: self.start_publish(session),
                       "/api/publish-status": lambda: self.publish_status(session)}
             if path not in routes:

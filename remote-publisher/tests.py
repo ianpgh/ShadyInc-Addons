@@ -124,6 +124,45 @@ class RepositoryTests(unittest.TestCase):
             self.assertEqual(pub.manifest(folder, "latest.json")["version"], "2.0.0")
             self.assertTrue((folder / "Fixture_v1.0.0.zip").is_file())
 
+    def test_unpublish_all_channels_and_guard(self):
+        self.publish_local("1.0.0")
+        self.publish_local("2.0 Alpha 3")
+        self.publish_local("2.0.0-beta.1")
+        self.publish_local("1.0.0", addon="Other")
+        with pub.checkout(self.remote) as work:
+            readme = work / "releases/Fixture/README.md"
+            readme.write_text("Legacy release documentation")
+            _, pushed = pub.commit_push(work, [readme], "Add legacy README")
+            self.assertTrue(pushed)
+            paths = pub.unpublish(work, "Fixture")
+            _, pushed = pub.commit_push(work, paths, "Unpublish Fixture")
+            self.assertTrue(pushed)
+        with pub.checkout(self.remote) as work:
+            self.assertNotIn("Fixture", [row["id"] for row in pub.catalog_entries(work)])
+            self.assertIn("Other", [row["id"] for row in pub.catalog_entries(work)])
+            self.assertTrue((work / "releases/Other/latest.json").is_file())
+            self.assertFalse((work / "releases/Fixture").exists())
+            self.assertIn("README.md", pub.retired_entries(work)["Fixture"]["files"])
+            for addon in ("Fixture", "fixture"):
+                with self.assertRaisesRegex(pub.Rejected, "retired"):
+                    pub.preview(work, inspect(package("3.0.0", addon=addon)))
+            paths = pub.reenable(work, "Fixture")
+            _, pushed = pub.commit_push(work, paths, "Reenable Fixture")
+            self.assertTrue(pushed)
+        self.publish_local("3.0.0")
+        with pub.checkout(self.remote) as work:
+            self.assertNotIn("Fixture", pub.retired_entries(work))
+            self.assertTrue((work / "releases/Fixture/latest.json").is_file())
+
+    def test_unpublish_rejects_unknown_files(self):
+        self.publish_local("1.0.0")
+        with pub.checkout(self.remote) as work:
+            (work / "releases/Fixture/unknown.txt").write_text("keep")
+            with self.assertRaisesRegex(pub.Rejected, "Unexpected files"):
+                pub.unpublish(work, "Fixture")
+            self.assertTrue((work / "releases/Fixture/latest.json").is_file())
+            self.assertIn("Fixture", [row["id"] for row in pub.catalog_entries(work)])
+
     def test_stale_checkout_and_duplicate(self):
         with pub.checkout(self.remote) as stale:
             data = package("2.0.0")

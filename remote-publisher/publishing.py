@@ -16,6 +16,7 @@ import time
 import unicodedata
 from urllib.parse import quote
 from urllib.request import urlopen
+from urllib.error import HTTPError
 import zipfile
 
 REPO = "https://github.com/ianpgh/ShadyInc-Addons.git"
@@ -384,8 +385,89 @@ def catalog_entries(work):
     return catalog
 
 
+def retired_entries(work):
+    path = work / "retired.json"
+    require(not path.is_symlink(), "Unsafe retirement registry.")
+    if not path.exists():
+        return {}
+    data = read_json(path)
+    require(isinstance(data, dict), "Invalid retirement registry.")
+    for addon, entry in data.items():
+        require(isinstance(addon, str) and valid_id(addon) and isinstance(entry, dict)
+                and isinstance(entry.get("files"), list)
+                and all(isinstance(name, str) and safe_segment(name) and
+                        (name == "README.md" or name in CHANNELS.values() or name.endswith(".zip")) for name in entry["files"]),
+                "Invalid retirement record.")
+    require(len({addon.casefold() for addon in data}) == len(data), "Duplicate retirement IDs.")
+    return data
+
+
+def require_not_retired(work, addon):
+    require(not any(key.casefold() == addon.casefold() for key in retired_entries(work)),
+            "Addon is retired. Explicitly re-enable publication first.")
+
+
+def unpublish(work, addon):
+    require(isinstance(addon, str) and valid_id(addon), "Invalid addon ID.")
+    require_not_retired(work, addon)
+    catalog = catalog_entries(work)
+    row = next((row for row in catalog if row["id"] == addon), None)
+    require(row is not None, "Addon is not in the current catalog.")
+    folder = release_dir(work, addon)
+    files = sorted(folder.iterdir()) if folder.exists() else []
+    # Fail closed on unfamiliar content, symlinks, or nested directories.
+    require(all(p.is_file() and not p.is_symlink() and safe_segment(p.name)
+                and (p.name == "README.md" or p.name in CHANNELS.values() or p.name.endswith(".zip")) for p in files),
+            "Unexpected files in release directory; manual review required.")
+    retired = retired_entries(work)
+    retired[addon] = {"name": row.get("name", addon),
+                      "retired_at": datetime.now(timezone.utc).isoformat(),
+                      "files": [p.name for p in files]}
+    catalog_path = work / "catalog.json"
+    registry = work / "retired.json"
+    write_json(catalog_path, [item for item in catalog if item["id"] != addon])
+    write_json(registry, retired)
+    for path in files:
+        path.unlink()
+    return [catalog_path, registry, *files]
+
+
+def reenable(work, addon):
+    require(isinstance(addon, str) and valid_id(addon), "Invalid addon ID.")
+    retired = retired_entries(work)
+    require(addon in retired, "Addon is not retired.")
+    require(not any(row["id"].casefold() == addon.casefold() for row in catalog_entries(work)),
+            "Retired addon has reappeared in the catalog; manual review required.")
+    folder = release_dir(work, addon)
+    require(not folder.exists() or not any(folder.iterdir()), "Release files reappeared; manual review required.")
+    del retired[addon]
+    path = work / "retired.json"
+    write_json(path, retired)
+    return [path]
+
+
+def verify_retirement(addon, files):
+    stamp = "?retired=" + os.urandom(8).hex()
+    for address in (f"{RAW}/main", PAGES):
+        with urlopen(f"{address}/catalog.json{stamp}", timeout=8) as response:
+            catalog = json.loads(response.read(1024 * 1024))
+        require(isinstance(catalog, list) and not any(row["id"].casefold() == addon.casefold() for row in catalog),
+                "Addon remains in a public catalog.")
+        with urlopen(f"{address}/retired.json{stamp}", timeout=8) as response:
+            registry = json.loads(response.read(1024 * 1024))
+        require(addon in registry, "Retirement record has not reached the public feed.")
+        for name in set(files) | set(CHANNELS.values()):
+            try:
+                with urlopen(f"{address}/releases/{addon}/{quote(name)}{stamp}", timeout=8):
+                    raise Rejected("A public release file is still accessible.")
+            except HTTPError as exc:
+                require(exc.code in (404, 410), "Public removal could not be confirmed.")
+
+
 def publication_state(work, fields, filename):
     addon = fields.get("addon", fields.get("manager"))
+    if addon != MANAGER:
+        require_not_retired(work, addon)
     folder = release_dir(work, addon)
     live = read_release_metadata(folder, filename)
     asset = asset_state(folder, fields)
@@ -409,6 +491,7 @@ def check_destination(work, folder, filename, fields, current, resume):
 
 def plan(work, package, resume=False):
     addon, channel = package["addon"], package["channel"]
+    require_not_retired(work, addon)
     folder = release_dir(work, addon)
     filename = CHANNELS[channel]
     fields = release_reference(package)
