@@ -10,5 +10,14 @@
       "alpha.json",
       "latest.json"
     ]
+  },
+  "SkillIssue": {
+    "name": "Skill Issue",
+    "retired_at": "2026-12-02T03:18:56Z",
+    "files": [
+      "SkillIssue_v1.1.1.zip",
+      "SkillIssue_v1.1.2.zip",
+      "latest.json"
+    ]
   }
 }
