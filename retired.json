@@ -1,0 +1,14 @@
+{
+  "BagnonHide": {
+    "name": "Bagnon Hide",
+    "retired_at": "2026-12-02T03:18:22Z",
+    "files": [
+      "BagnonHide_v1.0.25.zip",
+      "BagnonHide_v1.0.26.zip",
+      "BagnonHide_v1.0.27.zip",
+      "BagnonHide_v1.1.0-alpha.4.zip",
+      "alpha.json",
+      "latest.json"
+    ]
+  }
+}
