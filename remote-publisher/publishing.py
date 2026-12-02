@@ -396,7 +396,7 @@ def retired_entries(work):
         require(isinstance(addon, str) and valid_id(addon) and isinstance(entry, dict)
                 and isinstance(entry.get("files"), list)
                 and all(isinstance(name, str) and safe_segment(name) and
-                        (name in CHANNELS.values() or name.endswith(".zip")) for name in entry["files"]),
+                        (name == "README.md" or name in CHANNELS.values() or name.endswith(".zip")) for name in entry["files"]),
                 "Invalid retirement record.")
     require(len({addon.casefold() for addon in data}) == len(data), "Duplicate retirement IDs.")
     return data
@@ -417,7 +417,7 @@ def unpublish(work, addon):
     files = sorted(folder.iterdir()) if folder.exists() else []
     # Fail closed on unfamiliar content, symlinks, or nested directories.
     require(all(p.is_file() and not p.is_symlink() and safe_segment(p.name)
-                and (p.name in CHANNELS.values() or p.name.endswith(".zip")) for p in files),
+                and (p.name == "README.md" or p.name in CHANNELS.values() or p.name.endswith(".zip")) for p in files),
             "Unexpected files in release directory; manual review required.")
     retired = retired_entries(work)
     retired[addon] = {"name": row.get("name", addon),

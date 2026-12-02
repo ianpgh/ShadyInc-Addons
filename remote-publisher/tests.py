@@ -130,6 +130,10 @@ class RepositoryTests(unittest.TestCase):
         self.publish_local("2.0.0-beta.1")
         self.publish_local("1.0.0", addon="Other")
         with pub.checkout(self.remote) as work:
+            readme = work / "releases/Fixture/README.md"
+            readme.write_text("Legacy release documentation")
+            _, pushed = pub.commit_push(work, [readme], "Add legacy README")
+            self.assertTrue(pushed)
             paths = pub.unpublish(work, "Fixture")
             _, pushed = pub.commit_push(work, paths, "Unpublish Fixture")
             self.assertTrue(pushed)
@@ -138,7 +142,7 @@ class RepositoryTests(unittest.TestCase):
             self.assertIn("Other", [row["id"] for row in pub.catalog_entries(work)])
             self.assertTrue((work / "releases/Other/latest.json").is_file())
             self.assertFalse((work / "releases/Fixture").exists())
-            self.assertIn("Fixture", pub.retired_entries(work))
+            self.assertIn("README.md", pub.retired_entries(work)["Fixture"]["files"])
             for addon in ("Fixture", "fixture"):
                 with self.assertRaisesRegex(pub.Rejected, "retired"):
                     pub.preview(work, inspect(package("3.0.0", addon=addon)))
