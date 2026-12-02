@@ -96,18 +96,6 @@
     ]
   },
   {
-    "id": "GrindTracker",
-    "name": "GrindTracker",
-    "category": "Tracking",
-    "description": "Loot, XP and dungeon session analytics.",
-    "features": [
-      "Track loot, gold and experience during sessions",
-      "Dungeon run tracking and analytics",
-      "Session history and notes",
-      "Optional Auction Companion price integration"
-    ]
-  },
-  {
     "id": "ProfessionAIO",
     "name": "Profession AIO",
     "category": "Professions",

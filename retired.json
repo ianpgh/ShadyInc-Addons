@@ -11,6 +11,14 @@
       "latest.json"
     ]
   },
+  "GrindTracker": {
+    "name": "GrindTracker",
+    "retired_at": "2026-12-02T03:20:29Z",
+    "files": [
+      "GrindTracker_v7.0.0.zip",
+      "latest.json"
+    ]
+  },
   "SkillIssue": {
     "name": "Skill Issue",
     "retired_at": "2026-12-02T03:18:56Z",
