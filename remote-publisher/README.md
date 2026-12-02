@@ -1,4 +1,4 @@
-# Shady Remote Publisher v1.2.1
+# Shady Remote Publisher v1.3.0
 
 Installable iPhone publisher for WoW Forever addon ZIPs. This service runs independently of the Windows PC. The production repository and GitHub Pages website retain their existing structure. The deployment branch can be deployed directly without merging into `main`.
 
@@ -27,3 +27,7 @@ Use one container replica and an HTTPS reverse proxy with request time and body 
 ## Local checks
 
 Install Git, Python 3.10+ and Lua 5.1. Run `python3 tests.py` in this directory. If the compiler is installed at a different path, set `TEST_LUAC` to its absolute path. `node --check web/app.js` checks the client script. Read [AUDIT.md](AUDIT.md) for repository verification, test coverage and release gates.
+
+## Retiring addons
+
+Manage public addons → choose an addon → Unpublish → type its exact ID. One non-force main commit removes the catalog row, Stable/Alpha/Beta manifests, and all current ZIPs in that release directory and records the ID in retired.json. The remote publisher rejects new uploads and rollback for retired IDs, including case variants. Verify Removal checks the current raw main and GitHub Pages feeds; a delayed or unavailable feed is not a verified removal. Re-enable Publishing clears the retirement record; a fresh ZIP publication is required to restore availability. Existing user installations, historical public Git commit URLs and caches are unaffected. Older Windows publishers and manual pushes must be updated to respect retired.json before enabling this feature in production. Keep a private local copy of ZIPs before retirement if needed. No history rewriting is performed.
