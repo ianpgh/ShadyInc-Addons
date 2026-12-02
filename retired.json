@@ -1,4 +1,28 @@
 {
+  "AuctionPeek": {
+    "name": "Auction Peek",
+    "retired_at": "2026-12-02T03:21:23Z",
+    "files": [
+      "AuctionPeek_v2.10.0.zip",
+      "AuctionPeek_v2.10.1.zip",
+      "AuctionPeek_v2.10.2.zip",
+      "AuctionPeek_v2.11.0.zip",
+      "AuctionPeek_v2.12.0.zip",
+      "AuctionPeek_v2.12.33.zip",
+      "AuctionPeek_v2.6.0.zip",
+      "AuctionPeek_v2.6.1.zip",
+      "AuctionPeek_v2.6.2.zip",
+      "AuctionPeek_v2.6.3.zip",
+      "AuctionPeek_v2.7.0.zip",
+      "AuctionPeek_v2.8.2.zip",
+      "AuctionPeek_v2.8.3.zip",
+      "AuctionPeek_v2.9.1.zip",
+      "AuctionPeek_v2.9.2.zip",
+      "AuctionPeek_v2.9.3.zip",
+      "AuctionPeek_v2.9.4.zip",
+      "latest.json"
+    ]
+  },
   "BagnonHide": {
     "name": "Bagnon Hide",
     "retired_at": "2026-12-02T03:18:22Z",
