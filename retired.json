@@ -43,6 +43,18 @@
       "latest.json"
     ]
   },
+  "ManaMeSon": {
+    "name": "Mana Me, Son!",
+    "retired_at": "2026-12-02T06:44:12Z",
+    "files": [
+      "ManaMeSon_v1.0.0.zip",
+      "ManaMeSon_v1.0.1.zip",
+      "ManaMeSon_v1.0.2.zip",
+      "ManaMeSon_v1.0.3.zip",
+      "ManaMeSon_v1.0.4.zip",
+      "latest.json"
+    ]
+  },
   "SkillIssue": {
     "name": "Skill Issue",
     "retired_at": "2026-12-02T03:18:56Z",

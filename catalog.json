@@ -219,13 +219,6 @@
   },
   {
     "category": "Utility",
-    "description": "Private Innervate requests between two buddies.",
-    "features": [],
-    "id": "ManaMeSon",
-    "name": "Mana Me, Son!"
-  },
-  {
-    "category": "Utility",
     "description": "Selective sound muting for WoW Forever.",
     "features": [],
     "id": "MuteAll",
