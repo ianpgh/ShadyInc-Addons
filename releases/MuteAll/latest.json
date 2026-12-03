@@ -1,7 +1,7 @@
 {
   "addon": "MuteAll",
-  "published_at": "2026-12-02T00:24:45Z",
-  "sha256": "79b852765d8c3450346217e951ce3578d5305c17d32ecbfd540e746a20fd48f8",
-  "url": "MuteAll_v1.1.0.zip",
-  "version": "1.1.0"
+  "version": "1.2.0",
+  "url": "MuteAll_v1.2.0.zip",
+  "sha256": "9b7bbd465fbf440b1272482a995cc5cb6b8eb63f34416a005f1f45fc2b5f89b5",
+  "published_at": "2026-12-03T18:04:30Z"
 }
