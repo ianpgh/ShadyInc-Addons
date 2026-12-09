@@ -35,6 +35,16 @@
       "latest.json"
     ]
   },
+  "CampfireSongs": {
+    "name": "Campfire Songs",
+    "retired_at": "2026-12-09T06:08:04Z",
+    "files": [
+      "CampfireSongs_v1.0.5.zip",
+      "CampfireSongs_v1.0.6.zip",
+      "README.md",
+      "latest.json"
+    ]
+  },
   "GrindTracker": {
     "name": "GrindTracker",
     "retired_at": "2026-12-02T03:20:29Z",

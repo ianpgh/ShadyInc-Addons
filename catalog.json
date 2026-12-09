@@ -51,23 +51,6 @@
     ]
   },
   {
-    "id": "CampfireSongs",
-    "name": "Campfire Songs",
-    "category": "Utility",
-    "description": "Campfire, campsite buffs and sleeping bag timers.",
-    "reference": {
-      "version": "1.0.5",
-      "date": "2026-11-24T05:30:39Z",
-      "note": "Camp timers."
-    },
-    "features": [
-      "Campfire expiration timers when known",
-      "Campsite buff and placement timers when known",
-      "Sleeping bag rest countdown",
-      "Live timer display"
-    ]
-  },
-  {
     "id": "AuctionCompanion",
     "name": "Auction Companion",
     "category": "Auction",
