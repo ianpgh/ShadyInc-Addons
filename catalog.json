@@ -216,5 +216,12 @@
     "features": [],
     "id": "MuteAll",
     "name": "MuteAll"
+  },
+  {
+    "category": "Utility",
+    "description": "Lightweight pop-out consumable and utility trays. RIP Shady.",
+    "features": [],
+    "id": "QuikDab",
+    "name": "QuikDab"
   }
 ]
