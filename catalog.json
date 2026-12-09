@@ -176,13 +176,6 @@
     "name": "HideThisManager"
   },
   {
-    "category": "Utility",
-    "description": "Saved custom pins and graveyards on the world map.",
-    "features": [],
-    "id": "PinMe",
-    "name": "Pin Me"
-  },
-  {
     "id": "DebuffHero",
     "name": "Debuff Hero",
     "category": "Utility",

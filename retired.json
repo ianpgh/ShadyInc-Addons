@@ -55,6 +55,18 @@
       "latest.json"
     ]
   },
+  "PinMe": {
+    "name": "Pin Me",
+    "retired_at": "2026-12-09T04:55:21Z",
+    "files": [
+      "PinMe_v1.2.0.zip",
+      "PinMe_v1.2.1.zip",
+      "PinMe_v1.2.2.zip",
+      "PinMe_v1.2.3.zip",
+      "PinMe_v1.2.4.zip",
+      "latest.json"
+    ]
+  },
   "SkillIssue": {
     "name": "Skill Issue",
     "retired_at": "2026-12-02T03:18:56Z",
