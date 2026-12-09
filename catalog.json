@@ -181,13 +181,6 @@
   },
   {
     "category": "Utility",
-    "description": "Lightweight zone completion and quest chain browser for WoW Forever.",
-    "features": [],
-    "id": "ShadyQuester",
-    "name": "|cffecd36eShady Quester|r"
-  },
-  {
-    "category": "Utility",
     "description": "Player-first hostile targeting alerts for WoW Forever.",
     "features": [],
     "id": "Tarjay",

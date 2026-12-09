@@ -77,6 +77,15 @@
       "latest.json"
     ]
   },
+  "ShadyQuester": {
+    "name": "|cffecd36eShady Quester|r",
+    "retired_at": "2026-12-09T06:08:49Z",
+    "files": [
+      "ShadyQuester_v0.1.0-alpha.18.zip",
+      "ShadyQuester_v0.1.0-alpha.7.zip",
+      "alpha.json"
+    ]
+  },
   "SkillIssue": {
     "name": "Skill Issue",
     "retired_at": "2026-12-02T03:18:56Z",
